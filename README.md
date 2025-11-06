@@ -29,7 +29,7 @@ Verification Queries
 
 Used to check record counts and ensure data integrity after migration.
 
-💡 Why I Built It
+# Why I Built It
 
 The legacy database had data redundancy and poor normalization, which caused:
 
@@ -72,40 +72,62 @@ CREATE TABLE old_customers (
 );
 
 INSERT INTO old_customers VALUES
+
 (1, 'Akanksha B', 'Hyderabad, Telangana', '9876543210', 'akanksha@mail.com'),
+
 (2, 'Rahul Sharma', 'Pune, Maharashtra', '9988776655', 'rahul@mail.com'),
+
 (3, 'Sneha Reddy', 'Chennai, Tamil Nadu', '9090909090', 'sneha@mail.com');
 
 Step 2️: Created the New Normalized Database
+
 CREATE DATABASE new_db;
+
 USE new_db;
 
 CREATE TABLE customers (
+
     customer_id INT PRIMARY KEY,
+    
     name VARCHAR(100),
+    
     email VARCHAR(100)
 );
 
 CREATE TABLE customer_contacts (
+
     contact_id INT AUTO_INCREMENT PRIMARY KEY,
+    
     customer_id INT,
+    
     phone VARCHAR(20),
+    
     address VARCHAR(255),
+    
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+    
 );
 
 Step 3️: Wrote Migration Queries
+
 INSERT INTO new_db.customers (customer_id, name, email)
+
 SELECT customer_id, full_name, email
+
 FROM old_db.old_customers;
 
 INSERT INTO new_db.customer_contacts (customer_id, phone, address)
+
 SELECT customer_id, phone, address
+
 FROM old_db.old_customers;
 
 Step 4️: Verified Data Integrity
+
 SELECT COUNT(*) FROM old_db.old_customers;
+
 SELECT COUNT(*) FROM new_db.customers;
+
 SELECT COUNT(*) FROM new_db.customer_contacts;
 
 
